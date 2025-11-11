@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sainik Tours and Travels - Sadar Bazar, Lucknow</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- GSAP (GreenSock) for Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/MotionPathPlugin.min.js"></script>
+
+    <style>
+        /* Base font settings from the brief */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fefce8; /* UPDATED: Light yellow background */
+            color: #1f2937; /* UPDATED: Dark text color for readability */
+        }
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        /* Brand colors */
+        .brand-red { color: #DC2626; } /* Using Tailwind's red-600 as a proxy for Brand Red */
+        .bg-brand-red { background-color: #DC2626; }
+        .border-brand-red { border-color: #DC2626; }
+
+        /* The Road SVG */
+        #road-svg-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+        
+        #road-path {
+            stroke: #d1d5db; /* UPDATED: Light gray for road */
+            stroke-width: 120px;
+            fill: none;
+        }
+        
+        #lane-path {
+            stroke: #4b5563; /* UPDATED: Darker for contrast */
+            stroke-width: 4px;
+            fill: none;
+            stroke-dasharray: 30 20;
+            animation: flow 1.5s linear infinite;
+        }
+
+        /* Responsive Road Path */
+        @media (max-width: 767px) {
+            #road-path { stroke-width: 80px; }
+        }
+
+        /* Lane animation */
+        @keyframes flow {
+            from { stroke-dashoffset: 0; }
+            to { stroke-dashoffset: -50; }
+        }
+
+        /* Roadside Signboard Style */
+        .roadside-sign {
+            background-color: #ffffff;
+            border: 8px solid #8B4513; /* Wood-like brown */
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            position: relative;
+            padding-bottom: 3rem; /* Space for the post */
+        }
+        .roadside-sign::after {
+            content: '';
+            position: absolute;
+            bottom: -3rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 3rem;
+            background-color: #8B4513;
+        }
+
+        /* Billboard Style */
+        .billboard {
+            background-color: #e5e7eb; /* Light grey metal frame */
+            border: 10px solid #9ca3af;
+            padding: 1.5rem;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            transform: rotate(-2deg); /* Slight tilt */
+        }
+        
+        /* Reduced motion accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+            #lane-path, .billboard, #hero-car {
+                animation: none;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <!-- Header -->
+    <header class="bg-white/80 backdrop-blur-md shadow-md fixed top-0 left-0 right-0 z-50">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <a href="#" class="flex items-center space-x-2">
+                    <div class="w-16 h-10 flex items-center justify-center">
+                        <!-- UPDATED Image -->
+                        <img src="ChatGPT%20Image%20Nov%2010,%202025,%2012_49_46%20PM.png" alt="Sainik Logo" class="w-full h-full object-cover rounded-md">
+                    </div>
+                    <span class="font-bold text-lg text-gray-800">SAINIK<br>Tours And Travels</span>
+                </a>
+                
+                <!-- Desktop Nav -->
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="#about" class="text-gray-600 hover:text-brand-red font-medium">About</a>
+                    <a href="#fleet" class="text-gray-600 hover:text-brand-red font-medium">Our Fleet</a>
+                    <a href="#services" class="text-gray-600 hover:text-brand-red font-medium">Services</a>
+                    <a href="#contact" class="text-gray-600 hover:text-brand-red font-medium">Contact</a>
+                    <a href="tel:+911234567890" class="text-gray-800 hover:text-brand-red font-bold flex items-center space-x-1">
+                        <!-- Phone Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                        <span>+91-XXXXXXXXXX</span>
+                    </a>
+                    <a href="#quote" class="bg-brand-red text-white px-5 py-2 rounded-lg font-bold shadow-sm hover:bg-red-700 transition-colors">
+                        Book Now
+                    </a>
+                </div>
+                
+                <!-- Mobile Nav Toggle -->
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-gray-700 focus:outline-none">
+                        <!-- Menu Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="md:hidden hidden pb-4">
+                <a href="#about" class="block py-2 px-4 text-gray-600 hover:bg-gray-100 rounded">About</a>
+                <a href="#fleet" class="block py-2 px-4 text-gray-600 hover:bg-gray-100 rounded">Our Fleet</a>
+                <a href="#services" class="block py-2 px-4 text-gray-600 hover:bg-gray-100 rounded">Services</a>
+                <a href="#contact" class="block py-2 px-4 text-gray-600 hover:bg-gray-100 rounded">Contact</a>
+                <a href="tel:+911234567890" class="block py-2 px-4 text-gray-800 hover:bg-gray-100 rounded font-bold">Call +91-XXXXXXXXXX</a>
+                <a href="#quote" class="block w-full text-center mt-2 bg-brand-red text-white px-5 py-2 rounded-lg font-bold shadow-sm hover:bg-red-700 transition-colors">
+                    Book Now
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content Wrapper -->
+    <div class="relative pt-20"> <!-- pt-20 to offset fixed header -->
+
+        <!-- The Continuous Road SVG Background -->
+        <div id="road-svg-wrapper">
+            <svg width="100%" height="100%" viewBox="0 0 1000 7500" preserveAspectRatio="xMidYMin meet">
+                <!-- 
+                    This path defines the road. 
+                    On desktop, it winds. On mobile, it's simpler.
+                    We will use JS to set the 'd' attribute based on screen width.
+                -->
+                <path id="road-path"></path>
+                <path id="lane-path"></path>
+
+                <!-- Fleet Bus -->
+                <g id="fleet-bus" style="opacity: 0;" transform="translate(0,0) rotate(0)">
+                    <g transform="translate(-60, -20)"> <!-- Center the group on its anchor point -->
+                        <path d="M 10 10 L 110 10 L 110 35 L 100 35 L 100 30 L 20 30 L 20 35 L 10 35 L 10 10 Z" fill="#F3F4F6"/> <!-- Body -->
+                        <path d="M 15 12 L 30 12 L 30 28 L 15 28 Z" fill="#4B5563"/> <!-- Windows -->
+                        <path d="M 35 12 L 50 12 L 50 28 L 35 28 Z" fill="#4B5563"/>
+                        <path d="M 55 12 L 70 12 L 70 28 L 55 28 Z" fill="#4B5563"/>
+                        <path d="M 75 12 L 90 12 L 90 28 L 75 28 Z" fill="#4B5563"/>
+                        <path d="M 95 12 L 105 12 L 105 28 L 95 28 Z" fill="#4B5563"/> <!-- Driver Window -->
+                        <path d="M 0 30 L 120 30 L 115 35 L 5 35 L 0 30 Z" fill="#DC2626"/> <!-- Red Stripe -->
+                        <circle cx="30" cy="35" r="5" fill="#222"/> <!-- Wheels -->
+                        <circle cx="90" cy="35" r="5" fill="#222"/>
+                    </g>
+                </g>
+            </svg>
+        </div>
+        
+        <!-- Main Content (sits on top of the road) -->
+        <main class="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8">
+
+            <!-- Hero Section -->
+            <section class="h-[80vh] min-h-[600px] flex items-center justify-center text-center relative rounded-lg overflow-hidden mt-8">
+                <!-- Background Image -->
+                <!-- UPDATED Image -->
+                <img src="https://placehold.co/1920x1080/facc15/333333?text=Beautiful+Travel+Destination" 
+                     alt="Scenic highway view" 
+                     class="absolute inset-0 w-full h-full object-cover z-0">
+                <div class="absolute inset-0 bg-black/60 z-10"></div>
+                
+                <!-- Hero Content -->
+                <div class="relative z-20 text-white p-6">
+                    <h1 class="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-4">
+                        A journey u will never forget
+                    </h1>
+                    <p class="text-lg md:text-2xl font-light mb-2">
+                        Trusted bus & car services from Sadar Bazar, Lucknow.
+                    </p>
+                    <p class="text-xl md:text-3xl font-medium mb-8">
+                        Local, Outstation & Corporate.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                        <a href="#quote" class="bg-brand-red text-white px-8 py-3 rounded-lg font-bold text-lg shadow-lg hover:bg-red-700 transition-all transform hover:scale-105">
+                            Book Now
+                        </a>
+                        <a href="#fleet" class="bg-transparent border-2 border-white text-white px-8 py-3 rounded-lg font-bold text-lg shadow-lg hover:bg-white hover:text-gray-900 transition-all transform hover:scale-105">
+                            View Fleet
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Hero Car Animation -->
+                <div class="absolute bottom-10 left-0 w-full h-32 z-20 overflow-hidden">
+                    <svg id="hero-road" viewBox="0 0 400 100" class="w-full h-full" preserveAspectRatio="none">
+                        <!-- UPDATED stroke colors -->
+                        <path d="M -50 80 Q 100 20 200 50 Q 300 80 450 40" stroke="#d1d5db" stroke-width="20" fill="none" />
+                        <path d="M -50 80 Q 100 20 200 50 Q 300 80 450 40" stroke="#4b5563" stroke-width="2" fill="none" stroke-dasharray="10 8" />
+                    </svg>
+                    <!-- Simple Car SVG -->
+                    <svg id="hero-car" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 40" class="w-16 h-auto absolute" style="opacity: 0;">
+                        <path d="M 5 25 L 15 25 L 25 10 L 75 10 L 85 25 L 95 25 C 98 25 100 28 100 30 L 100 30 C 100 32 98 35 95 35 L 5 35 C 2 35 0 32 0 30 L 0 30 C 0 28 2 25 5 25 Z" fill="#DC2626"/>
+                        <circle cx="20" cy="35" r="5" fill="#222"/>
+                        <circle cx="80" cy="35" r="5" fill="#222"/>
+                        <path d="M 22 12 L 35 12 L 30 25 L 22 25 Z" fill="#FFF"/>
+                        <path d="M 40 12 L 60 12 L 55 25 L 35 25 Z" fill="#FFF"/>
+                        <path d="M 65 12 L 78 12 L 73 25 L 60 25 Z" fill="#FFF"/>
+                    </svg>
+                    <!-- Simple Bus SVG -->
+                    <svg id="hero-bus" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40" class="w-24 h-auto absolute" style="opacity: 0;">
+                        <path d="M 10 10 L 110 10 L 110 35 L 100 35 L 100 30 L 20 30 L 20 35 L 10 35 L 10 10 Z" fill="#F3F4F6"/> <!-- Body -->
+                        <path d="M 15 12 L 30 12 L 30 28 L 15 28 Z" fill="#4B5563"/> <!-- Windows -->
+                        <path d="M 35 12 L 50 12 L 50 28 L 35 28 Z" fill="#4B5563"/>
+                        <path d="M 55 12 L 70 12 L 70 28 L 55 28 Z" fill="#4B5563"/>
+                        <path d="M 75 12 L 90 12 L 90 28 L 75 28 Z" fill="#4B5563"/>
+                        <path d="M 95 12 L 105 12 L 105 28 L 95 28 Z" fill="#4B5563"/> <!-- Driver Window -->
+                        <path d="M 0 30 L 120 30 L 115 35 L 5 35 L 0 30 Z" fill="#DC2626"/> <!-- Red Stripe -->
+                        <circle cx="30" cy="35" r="5" fill="#222"/> <!-- Wheels -->
+                        <circle cx="90" cy="35" r="5" fill="#222"/>
+                    </svg>
+                </div>
+            </section>
+
+            <!-- About Section -->
+            <section id="about" class="py-24 md:py-32">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center bg-white/90 backdrop-blur-sm p-8 md:p-12 rounded-xl shadow-lg">
+                    <div>
+                        <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-6">Your Trusted Travel Partner in Lucknow</h2>
+                        <p class="text-gray-600 mb-4 text-lg">
+                            For over 15 years, Sainik Tours and Travels has been the hallmark of reliability and comfort. Based in Sadar Bazar, we are fully licensed and dedicated to providing safe, comfortable, and memorable journeys for families, tourists, and corporate clients alike.
+                        </p>
+                        <p class="text-gray-600 mb-8 text-lg">
+                            Our mission is simple: to get you to your destination safely, on time, and with a smile.
+                        </p>
+                        <a href="#contact" class="bg-brand-red text-white px-6 py-3 rounded-lg font-bold shadow-md hover:bg-red-700 transition-colors">
+                            Get in Touch
+                        </a>
+                    </div>
+                    <div class="space-y-6">
+                        <!-- NEW IMAGE ADDED -->
+                        <img src="https://placehold.co/600x400/facc15/333?text=Our+Friendly+Team" alt="Sainik Tours Team" class="rounded-lg shadow-lg w-full h-auto object-cover mb-6">
+                        
+                        <!-- Why Choose Us List -->
+                        <div class="flex items-start space-x-4">
+                            <div class="flex-shrink-0 w-12 h-12 bg-red-100 text-brand-red rounded-full flex items-center justify-center">
+                                <!-- Shield Icon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/></svg>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-semibold text-gray-900">Safety First</h3>
+                                <p class="text-gray-500">Regularly serviced vehicles and stringent safety protocols.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <div class="flex-shrink-0 w-12 h-12 bg-red-100 text-brand-red rounded-full flex items-center justify-center">
+                                <!-- Users Icon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-semibold text-gray-900">Reliable Drivers</h3>
+                                <p class="text-gray-500">Experienced, professional, and courteous drivers.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <div class="flex-shrink-0 w-12 h-12 bg-red-100 text-brand-red rounded-full flex items-center justify-center">
+                                <!-- Car Icon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16.5V18a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-1.5m10-11.5h.01"></path><path d="M3 10a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-1.5M3 10l3.1-6.2A2 2 0 0 1 7.9 3h8.2a2 2 0 0 1 1.8 1l3.1 6.2"></path><path d="M3 10l-1.1 2.2"></path><path d="m22 10 1.1 2.2"></path><path d="M12 10v6"></path><path d="M10 16h4"></path></svg>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-semibold text-gray-900">Variety of Fleet</h3>
+                                <p class="text-gray-500">From sedans and SUVs to mini-buses and coaches.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Fleet Showcase -->
+            <section id="fleet" class="py-24 md:py-32">
+                <!-- UPDATED text color -->
+                <h2 class="text-4xl md:text-5xl font-bold text-center text-gray-900 mb-16">Our Fleet</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    
+                    <!-- Fleet Card -->
+                    <div class="bg-white rounded-lg shadow-xl overflow-hidden transform transition-all hover:scale-105 hover:shadow-2xl">
+                        <!-- UPDATED Image -->
+                        <img src="https://placehold.co/600x400/fde047/333?text=Sedan+Car" alt="Sedan Car" class="w-full h-56 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-2">Sedan (4+1)</h3>
+                            <p class="text-gray-600 mb-4">Seats: 4 | Luggage: Medium | AC: Yes<br>Ideal for airport transfers & local trips.</p>
+                            <a href="#quote" class="bg-brand-red text-white px-5 py-2 rounded-lg font-bold text-sm shadow-md hover:bg-red-700 transition-colors">Get Quote</a>
+                        </div>
+                    </div>
+
+                    <!-- Fleet Card -->
+                    <div class="bg-white rounded-lg shadow-xl overflow-hidden transform transition-all hover:scale-105 hover:shadow-2xl">
+                        <!-- UPDATED Image -->
+                        <img src="https://placehold.co/600x400/facc15/333?text=SUV+Vehicle" alt="SUV Car" class="w-full h-56 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-2">SUV (6+1)</h3>
+                            <p class="text-gray-600 mb-4">Seats: 6 | Luggage: Large | AC: Yes<br>Perfect for outstation family trips.</p>
+                            <a href="#quote" class="bg-brand-red text-white px-5 py-2 rounded-lg font-bold text-sm shadow-md hover:bg-red-700 transition-colors">Get Quote</a>
+                        </div>
+                    </div>
+
+                    <!-- Fleet Card -->
+                    <div class="bg-white rounded-lg shadow-xl overflow-hidden transform transition-all hover:scale-105 hover:shadow-2xl">
+                        <!-- UPDATED Image -->
+                        <img src="https://placehold.co/600x400/eab308/fff?text=Tempo+Traveller" alt="Tempo Traveller" class="w-full h-56 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-2">Tempo Traveller (12+1)</h3>
+                            <p class="text-gray-600 mb-4">Seats: 12 | Luggage: X-Large | AC: Yes<br>Ideal for group travel & tours.</p>
+                            <a href="#quote" class="bg-brand-red text-white px-5 py-2 rounded-lg font-bold text-sm shadow-md hover:bg-red-700 transition-colors">Get Quote</a>
+                        </div>
+                    </div>
+
+                    <!-- Fleet Card -->
+                    <div class="bg-white rounded-lg shadow-xl overflow-hidden transform transition-all hover:scale-105 hover:shadow-2xl">
+                        <!-- UPDATED Image -->
+                        <img src="https://placehold.co/600x400/d97706/fff?text=Mini+Bus" alt="Mini Bus" class="w-full h-56 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-2">Mini Bus (27+1)</h3>
+                            <p class="text-gray-600 mb-4">Seats: 27 | Luggage: Ample | AC: Yes<br>Corporate events & larger groups.</p>
+                            <a href="#quote" class="bg-brand-red text-white px-5 py-2 rounded-lg font-bold text-sm shadow-md hover:bg-red-700 transition-colors">Get Quote</a>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Services Section -->
+            <section id="services" class="py-24 md:py-32">
+                <!-- UPDATED text color -->
+                <h2 class="text-4xl md:text-5xl font-bold text-center text-gray-900 mb-20">Our Services</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
+                    
+                    <!-- Service Signboard -->
+                    <div class="roadside-sign rounded-lg p-6 text-center">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-3">Local Travel</h3>
+                        <p class="text-gray-600">Metered rides, hourly basis, and airport transfers within Lucknow.</p>
+                    </div>
+
+                    <!-- Service Signboard -->
+                    <div class="roadside-sign rounded-lg p-6 text-center">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-3">Outstation Trips</h3>
+                        <p class="text-gray-600">Day trips, multi-day tours, and one-way drops to any destination.</p>
+                    </div>
+
+                    <!-- Service Signboard -->
+                    <div class="roadside-sign rounded-lg p-6 text-center">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-3">Tour Packages</h3>
+                        <p class="text-gray-600">Custom itineraries for Varanasi, Agra, Delhi, and more.</p>
+                    </div>
+
+                    <!-- Service Signboard -->
+                    <div class="roadside-sign rounded-lg p-6 text-center">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-3">Corporate Transport</h3>
+                        <p class="text-gray-600">Employee shuttle services, event transport, and monthly contracts.</p>
+                    </div>
+
+                </div>
+            </section>
+            
+            <!-- Gallery Section -->
+            <section id="gallery" class="py-24 md:py-32">
+                <!-- UPDATED text color -->
+                <h2 class="text-4xl md:text-5xl font-bold text-center text-gray-900 mb-16">Trip Gallery</h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <!-- UPDATED Images -->
+                    <div class="h-64 rounded-lg overflow-hidden shadow-lg"><img src="https://placehold.co/600x600/fde047/333?text=Destination:+Agra" alt="Gallery Image" class="w-full h-full object-cover transform transition-transform hover:scale-110"></div>
+                    <div class="h-64 rounded-lg overflow-hidden shadow-lg"><img src="https://placehold.co/600x600/facc15/333?text=Destination:+Varanasi" alt="Gallery Image" class="w-full h-full object-cover transform transition-transform hover:scale-110"></div>
+                    <div class="h-64 rounded-lg overflow-hidden shadow-lg"><img src="https://placehold.co/600x600/eab308/333?text=Group+Tour" alt="Gallery Image" class="w-full h-full object-cover transform transition-transform hover:scale-110"></div>
+                    <div class="h-64 rounded-lg overflow-hidden shadow-lg"><img src="https://placehold.co/600x600/ca8a04/333?text=Happy+Travellers" alt="Gallery Image" class="w-full h-full object-cover transform transition-transform hover:scale-110"></div>
+                    <!-- NEW IMAGES ADDED -->
+                    <div class="h-64 rounded-lg overflow-hidden shadow-lg"><img src="https://placehold.co/600x600/b45309/fff?text=Mountain+Trip" alt="Gallery Image" class="w-full h-full object-cover transform transition-transform hover:scale-110"></div>
+                    <div class="h-64 rounded-lg overflow-hidden shadow-lg"><img src="https://placehold.co/600x600/f59e0b/333?text=Temple+Visit" alt="Gallery Image" class="w-full h-full object-cover transform transition-transform hover:scale-110"></div>
+                    <div class="h-64 rounded-lg overflow-hidden shadow-lg"><img src="https://placehold.co/600x600/fbbf24/333?text=Comfortable+Seats" alt="Gallery Image" class="w-full h-full object-cover transform transition-transform hover:scale-110"></div>
+                    <div class="h-64 rounded-lg overflow-hidden shadow-lg"><img src="https://placehold.co/600x600/fde68a/333?text=Airport+Pickup" alt="Gallery Image" class="w-full h-full object-cover transform transition-transform hover:scale-110"></div>
+                </div>
+            </section>
+
+            <!-- Testimonials Section -->
+            <section id="testimonials" class="py-24 md:py-32">
+                <!-- UPDATED text color -->
+                <h2 class="text-4xl md:text-5xl font-bold text-center text-gray-900 mb-20">What Our Customers Say</h2>
+                <div class="max-w-2xl mx-auto">
+                    <div class="billboard">
+                        <div id="testimonial-container" class="relative h-48">
+                            <!-- Testimonial 1 -->
+                            <div class="testimonial-item absolute inset-0 transition-opacity duration-1000 ease-in-out opacity-100">
+                                <p class="text-xl italic text-gray-700 text-center mb-4">"Excellent service! The driver was professional and the car was very clean. We had a great family trip to Agra."</p>
+                                <p class="text-center font-bold text-gray-900">- R. Sharma, Lucknow</p>
+                                <div class="text-center text-yellow-400 mt-2">★★★★★</div>
+                            </div>
+                            <!-- Testimonial 2 -->
+                            <div class="testimonial-item absolute inset-0 transition-opacity duration-1000 ease-in-out opacity-0">
+                                <p class="text-xl italic text-gray-700 text-center mb-4">"We use Sainik Travels for all our corporate needs. Always on time, always reliable. Highly recommended."</p>
+                                <p class="text-center font-bold text-gray-900">- A. Gupta, Corporate Client</p>
+                                <div class="text-center text-yellow-400 mt-2">★★★★★</div>
+                            </div>
+                            <!-- Testimonial 3 -->
+                            <div class="testimonial-item absolute inset-0 transition-opacity duration-1000 ease-in-out opacity-0">
+                                <p class="text-xl italic text-gray-700 text-center mb-4">"Booked a Tempo Traveller for a group tour. The vehicle was spacious and the journey was very comfortable."</p>
+                                <p class="text-center font-bold text-gray-900">- Priya & Friends</p>
+                                <div class="text-center text-yellow-400 mt-2">★★★★☆</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Booking / Quick Quote -->
+            <section id="quote" class="py-24 md:py-32">
+                <div class="max-w-3xl mx-auto bg-white/90 backdrop-blur-sm p-8 md:p-12 rounded-xl shadow-2xl">
+                    <h2 class="text-3xl md:text-4xl font-bold text-center text-gray-900 mb-8">Get a Quick Quote</h2>
+                    <form action="#" method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="pickup" class="block text-sm font-medium text-gray-700">Pickup Location</label>
+                            <input type="text" id="pickup" name="pickup" placeholder="Enter pickup city or landmark" class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-brand-red focus:border-brand-red">
+                        </div>
+                        <div>
+                            <label for="drop" class="block text-sm font-medium text-gray-700">Drop Location</label>
+                            <input type="text" id="drop" name="drop" placeholder="Enter drop city or landmark" class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-brand-red focus:border-brand-red">
+                        </div>
+                        <div>
+                            <label for="date" class="block text-sm font-medium text-gray-700">Date</label>
+                            <input type="date" id="date" name="date" class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-brand-red focus:border-brand-red">
+                        </div>
+                        <div>
+                            <label for="time" class="block text-sm font-medium text-gray-700">Time</label>
+                            <input type="time" id="time" name="time" class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-brand-red focus:border-brand-red">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label for="vehicle" class="block text-sm font-medium text-gray-700">Vehicle Type</label>
+                            <select id="vehicle" name="vehicle" class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-brand-red focus:border-brand-red">
+                                <option>Select Vehicle</option>
+                                <option>Sedan (4+1)</option>
+                                <option>SUV (6+1)</option>
+                                <option>Tempo Traveller (12+1)</option>
+                                <option>Mini Bus (27+1)</option>
+                                <option>Coach (45+1)</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label for="contact" class="block text-sm font-medium text-gray-700">Contact Number</label>
+                            <input type="tel" id="contact" name="contact" placeholder="Enter your phone number" class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-brand-red focus:border-brand-red">
+                        </div>
+                        <div class="md:col-span-2 text-center">
+                            <button type="submit" class="w-full md:w-auto bg-brand-red text-white px-10 py-3 rounded-lg font-bold text-lg shadow-lg hover:bg-red-700 transition-all transform hover:scale-105">
+                                Send Quote Request
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+            
+            <!-- Contact & Map Section -->
+            <section id="contact" class="py-24 md:py-32">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                    <div class="bg-white/90 backdrop-blur-sm p-8 md:p-12 rounded-xl shadow-lg">
+                        <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-6">Visit or Call Us</h2>
+                        <p class="text-lg text-gray-600 mb-6">We're ready to help you plan your next trip.
+                        </p>
+                        <div class="space-y-4">
+                            <div class="flex items-start space-x-3">
+                                <!-- Map Pin Icon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-brand-red flex-shrink-0 mt-1"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                                <div>
+                                    <h4 class="font-semibold text-gray-800">Address</h4>
+                                    <p class="text-gray-600">Sainik Tours and Travels<br>Sadar Bazar, Lucknow, Uttar Pradesh</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <!-- Phone Icon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-brand-red flex-shrink-0 mt-1"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                                <div>
+                                    <h4 class="font-semibold text-gray-800">Phone</h4>
+                                    <a href="tel:+91XXXXXXXXXX" class="text-gray-600 hover:text-brand-red">+91-XXXXXXXXXX</a>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <!-- Mail Icon -->
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-brand-red flex-shrink-0 mt-1"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                                <div>
+                                    <h4 class="font-semibold text-gray-800">Email</h4>
+                                    <a href="mailto:info@sainiktours.com" class="text-gray-600 hover:text-brand-red">info@sainiktours.com</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Map Embed -->
+                    <div class="rounded-xl shadow-lg overflow-hidden h-96 md:h-full">
+                        <iframe 
+                            src="https://www.google.com/maps/embed?pb=!1m18!m12!1m3!1d3559.880436894088!2d80.9168153150434!3d26.84378198315808!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x399bfd0f39b15b31%3A0x1d853e8f505f7e71!2sSadar%20Bazar%2C%20Lucknow%2C%20Uttar%20Pradesh!5e0!3m2!1sen!2sin!4v1678888888888!5m2!1sen!2sin" 
+                            width="100%" 
+                            height="100%" 
+                            style="border:0;" 
+                            allowfullscreen="" 
+                            loading="lazy" 
+                            referrerpolicy="no-referrer-when-downgrade"
+                            aria-label="Map showing office location in Sadar Bazar, Lucknow">
+                        </iframe>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-400 mt-16">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <a href="#" class="flex items-center space-x-2 mb-4">
+                        <div class="w-16 h-10 flex items-center justify-center">
+                             <!-- UPDATED Image -->
+                             <img src="https://placehold.co/160x100/DC2626/FFF?text=Sainik+Logo" alt="Sainik Logo" class="w-full h-full object-cover rounded-md">
+                        </div>
+                        <span class="font-bold text-lg text-white">SAINIK Tours</span>
+                    </a>
+                    <p class="text-sm">Sadar Bazar, Lucknow<br>Uttar Pradesh, India</p>
+                    <p class="text-sm mt-2">Call us: <a href="tel:+91XXXXXXXXXX" class="hover:text-white">+91-XXXXXXXXXX</a></p>
+                </div>
+                
+                <div>
+                    <h5 class="font-bold text-white mb-3">Quick Links</h5>
+                    <ul class="space-y-2">
+                        <li><a href="#about" class="hover:text-white">About Us</a></li>
+                        <li><a href="#fleet" class="hover:text-white">Our Fleet</a></li>
+                        <li><a href="#services" class="hover:text-white">Services</a></li>
+                        <li><a href="#contact" class="hover:text-white">Contact</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h5 class="font-bold text-white mb-3">Our Services</h5>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#services" class="hover:text-white">Local Travel</a></li>
+                        <li><a href="#services" class="hover:text-white">Outstation Trips</a></li>
+                        <li><a href="#services" class="hover:text-white">Tour Packages</a></li>
+                        <li><a href="#services" class="hover:text-white">Corporate Transport</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h5 class="font-bold text-white mb-3">Follow Us</h5>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-8 h-8 bg-gray-700 hover:bg-brand-red rounded-full flex items-center justify-center" aria-label="Facebook">
+                            <!-- Facebook Icon -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+                        </a>
+                        <a href="#" class="w-8 h-8 bg-gray-700 hover:bg-brand-red rounded-full flex items-center justify-center" aria-label="Instagram">
+                            <!-- Instagram Icon -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                        </a>
+                        <a href="#" class="w-8 h-8 bg-gray-700 hover:bg-brand-red rounded-full flex items-center justify-center" aria-label="WhatsApp">
+                            <!-- WhatsApp Icon -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.627-2.957 6.58-6.591 6.58zM5.483 4.842c-.143-.278-.27-.282-.37-.282-.088 0-.196-.004-.304-.004s-.27.004-.412.14c-.14.136-.53.518-.53 1.265 0 .748.547 1.46.625 1.574.078.113 1.05 1.68 2.57 2.275.38.188.67.3.91.386.23.088.43.076.59-.004.17-.09.53-.69.61-.858.08-.17.05-.282-.02-.364-.07-.082-.14-.113-.3-.188-.16-.074-1.007-.49-1.16-.578-.15-.088-.26-.136-.37.135-.11.27-.41.518-.5.625-.09.112-.18.124-.3.082s-.44-.203-1.007-.615c-.43-.31-.71-.704-.79-81-.09-.113-.01-.17.07-.23l.22-.26.29-.36c.09-.11.14-.19.22-.3.08-.11.04-.2-.01-.282z"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-sm">
+                <p>&copy; <span id="current-year"></span> Sainik Tours and Travels. All rights reserved.</p>
+                <p>Website designed & developed with ❤️</p>
+            </div>
+        </div>
+    </footer>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // --- Mobile Menu Toggle ---
+            const menuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            menuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // --- Testimonial Rotator ---
+            const testimonials = document.querySelectorAll('.testimonial-item');
+            let currentTestimonial = 0;
+            
+            function showTestimonial(index) {
+                testimonials.forEach((item, i) => {
+                    if (i === index) {
+                        item.classList.remove('opacity-0');
+                        item.classList.add('opacity-100');
+                    } else {
+                        item.classList.remove('opacity-100');
+                        item.classList.add('opacity-0');
+                    }
+                });
+            }
+
+            setInterval(() => {
+                currentTestimonial = (currentTestimonial + 1) % testimonials.length;
+                showTestimonial(currentTestimonial);
+            }, 5000); // Change every 5 seconds
+
+            
+            // --- Footer Current Year ---
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+
+            
+            // --- Hero Car Animation ---
+            gsap.registerPlugin(MotionPathPlugin);
+            
+            // Show the car
+            gsap.set("#hero-car", { opacity: 1 });
+            
+            // Animate car along the path
+            gsap.to("#hero-car", {
+                motionPath: {
+                    path: "#hero-road path",
+                    align: "#hero-road path",
+                    alignOrigin: [0.5, 0.5],
+                    autoRotate: true
+                },
+                duration: 6,
+                repeat: -1, // Loop forever
+                ease: "linear",
+                delay: 1 // Start after 1 second
+            });
+
+            
+            // --- Hero Bus Animation ---
+            // Show the bus
+            gsap.set("#hero-bus", { opacity: 1 });
+
+            // Animate bus along the path
+            gsap.to("#hero-bus", {
+                motionPath: {
+                    path: "#hero-road path",
+                    align: "#hero-road path",
+                    alignOrigin: [0.5, 0.5],
+                    autoRotate: true
+                },
+                duration: 7, // Slightly different speed
+                repeat: -1, // Loop forever
+                ease: "linear",
+                delay: 2.5 // Start at a different time
+            });
+
+            
+            // --- MAIN ROAD BUS ANIMATION ---
+            let mainBusAnimation; // Variable to hold the animation
+
+            function animateMainBus() {
+                // Kill the old animation if it exists
+                if (mainBusAnimation) {
+                    mainBusAnimation.kill();
+                }
+
+                const roadPath = document.getElementById('road-path');
+                const fleetBus = document.getElementById('fleet-bus');
+
+                try {
+                    if (roadPath && roadPath.getAttribute('d') && roadPath.getTotalLength() > 0) {
+                        
+                        // Show the bus
+                        gsap.set(fleetBus, { opacity: 1, transformOrigin: "50% 50%" });
+
+                        // Create the new animation
+                        mainBusAnimation = gsap.to(fleetBus, {
+                            motionPath: {
+                                path: roadPath, // Use the path element directly
+                                align: roadPath,
+                                alignOrigin: [0.5, 0.5],
+                                autoRotate: true,
+                                start: 0,
+                                end: 1
+                            },
+                            transformOrigin: "50% 50%", // Make sure rotation is centered
+                            duration: 120, // 2 minutes for the full loop
+                            repeat: -1, 
+                            ease: "linear"
+                        });
+                    } else {
+                        // If path isn't ready, hide the bus
+                        gsap.set(fleetBus, { opacity: 0 });
+                    }
+                } catch (e) {
+                    console.error("Could not animate main road bus:", e);
+                    gsap.set(fleetBus, { opacity: 0 });
+                }
+            }
+            
+            // --- Dynamic Road Path ---
+            // This function sets the 'd' attribute of the SVG road paths
+            function drawRoad() {
+                const roadPath = document.getElementById('road-path');
+                const lanePath = document.getElementById('lane-path');
+                const fleetBus = document.getElementById('fleet-bus'); // Get the bus
+                const width = window.innerWidth;
+                
+                let d;
+                let busPositionPercent = 0.32; // Default for desktop
+
+                if (width < 768) {
+                    // Mobile: Simpler, mostly vertical path
+                    d = `
+                        M 500 0
+                        Q 300 400 500 800
+                        T 500 1600
+                        Q 700 2000 500 2400
+                        T 500 3200
+                        Q 300 3600 500 4000
+                        T 500 4800
+                        Q 700 5200 500 5600
+                        T 500 6400
+                        Q 300 6800 500 7200
+                        L 500 7500
+                    `;
+                    busPositionPercent = 0.32; // y=2400 is about 32%
+                } else {
+                    // Desktop: Winding path
+                    d = `
+                        M 500 0
+                        Q 100 400 500 800
+                        T 500 1600
+                        Q 900 2000 500 2400
+                        T 500 3200
+                        Q 100 3600 500 4000
+                        T 500 4800
+                        Q 900 5200 500 5600
+                        T 500 6400
+                        Q 100 6800 500 7200 
+                        L 500 7500
+                    `;
+                    busPositionPercent = 0.32; // y=2400 is about 32%
+                }
+
+                roadPath.setAttribute('d', d);
+                lanePath.setAttribute('d', d);
+
+                // REMOVED static positioning logic. GSAP handles this now.
+                /*
+                try {
+                    // ADDED: Check if path has a valid 'd' attribute first
+                    if (roadPath.getAttribute('d')) {
+                        const totalLength = roadPath.getTotalLength();
+                        
+                        // ADDED: Check if totalLength is a valid number > 0
+                        if (totalLength && totalLength > 0) {
+                            const busPosition = totalLength * busPositionPercent;
+                            
+                            const p1 = roadPath.getPointAtLength(busPosition - 1);
+                            const p2 = roadPath.getPointAtLength(busPosition);
+                            
+                            const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
+                            
+                            // Apply transform to position, rotate, and scale the bus
+                            fleetBus.setAttribute('transform', `translate(${p2.x}, ${p2.y}) rotate(${angle}) scale(1.8)`);
+                            fleetBus.style.opacity = 1; // Make it visible
+                        } else {
+                            // Hide if path length is 0
+                            fleetBus.style.opacity = 0;
+                        }
+                    } else {
+                        // Hide if path 'd' attribute is not set
+                        fleetBus.style.opacity = 0;
+                    }
+                } catch(e) {
+                    console.error("Could not position fleet bus:", e);
+                    fleetBus.style.opacity = 0; // Hide if error
+                }
+                */
+            }
+
+            drawRoad(); // First, draw the road
+            animateMainBus(); // THEN, set up the animation on that road
+
+            window.addEventListener('resize', () => {
+                drawRoad(); // Redraw the road first
+                animateMainBus(); // THEN, recreate the animation on the new road
+            });
+
+        });
+    </script>
+
+</body>
+</html>
